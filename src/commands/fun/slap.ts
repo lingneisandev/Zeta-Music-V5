@@ -42,7 +42,7 @@ export default {
     const randomGif = gifs[Math.floor(Math.random() * gifs.length)];
     
     const container = new ContainerBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`> **<@${author.id}> just slapped <@${target.id}>! Ouch... 💥**`))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`> **<@${author.id}> just slapped <@${target.id}>! Punch Punch... 👊👊**`))
       .addMediaGalleryComponents(
         new MediaGalleryBuilder().addItems(
           new MediaGalleryItemBuilder().setURL(randomGif)
