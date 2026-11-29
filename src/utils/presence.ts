@@ -5,7 +5,7 @@ export function updateBotPresence(client: CreoClient) {
   const activePlayers = Array.from(client.music.players.values()).filter(p => p.playing && p.queue.current).length;
   const totalUsers = client.guilds.cache.reduce((acc, guild) => acc + (guild.memberCount || 0), 0);
   const latency = Math.round(client.ws.ping) || 0;
-  const prefix = process.env.PREFIX || '$';
+  const prefix = process.env.PREFIX || 'z!';
 
   client.user?.setPresence({
     activities: [{
