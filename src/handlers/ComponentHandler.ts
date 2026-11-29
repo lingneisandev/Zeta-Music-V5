@@ -462,7 +462,7 @@ export class ComponentHandler {
           Logger.logNP('Added/Updated', targetUser, `Granted No-Prefix access ${timeStr}`);
         } catch {}
 
-        await interaction.update(cv2(container(`Successfully granted No-Prefix access to <@${targetUserId}> (${timeStr}).`, { title: 'Creo Owner', color: 'success' })) as any);
+        await interaction.update(cv2(container(`Successfully granted No-Prefix access to <@${targetUserId}> (${timeStr}).`, { title: 'Zeta Music Owner', color: 'success' })) as any);
         return;
       }
 
@@ -488,7 +488,7 @@ export class ComponentHandler {
           Logger.logPremium('Added/Updated', targetUser, `Granted Premium access ${timeStr}`);
         } catch {}
 
-        await interaction.update(cv2(container(`Successfully granted Premium access to <@${targetUserId}> (${timeStr}).`, { title: 'Creo Premium', color: 'success' })) as any);
+        await interaction.update(cv2(container(`Successfully granted Premium access to <@${targetUserId}> (${timeStr}).`, { title: 'Zeta Music Premium', color: 'success' })) as any);
         return;
       }
 
@@ -654,7 +654,7 @@ export class ComponentHandler {
             `${dot} **CPU Arch:** \`${process.arch}\``;
         } else if (choice === 'team') {
           title = `${emojis.general.team} Development Team`;
-          content = `${dot} **Lead Developer:** \`lingneisan.dev\`\n` +
+          content = `${dot} **Lead Developer:** \`lingneisandev\`\n` +
             `${dot} **Contributors:** \`hololive_development_team\`\n` +
             `${dot} **Support Server:** [Click Here](https://discord.gg/VMbqMG7nUq)`;
         } else if (choice === 'ping') {
