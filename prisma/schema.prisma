@@ -9,7 +9,7 @@ datasource db {
 
 model GuildConfig {
   guildId    String   @id
-  prefix     String   @default("$")
+  prefix     String   @default("/")
   avatarUrl  String?
   bannerUrl  String?
   bio        String?
