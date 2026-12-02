@@ -23,7 +23,7 @@ export class CreoClient extends Client {
   public music!: Kazagumo;
   public guildPlayers: Collection<string, GuildPlayer> = new Collection();
 
-    public commandHandler = new CommandHandler(this);
+  public commandHandler = new CommandHandler(this);
   public eventHandler = new EventHandler(this);
   public componentHandler = new ComponentHandler(this);
   public musicHandler = new MusicHandler(this);
@@ -33,7 +33,6 @@ export class CreoClient extends Client {
       intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildVoiceStates,
       ],
       makeCache: Options.cacheWithLimits({
