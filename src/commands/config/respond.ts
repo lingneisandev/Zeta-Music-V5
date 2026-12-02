@@ -32,7 +32,7 @@ export default {
     } else if (sub === 'list') {
       await this.listRespond(client, message);
     } else {
-      const prefix = process.env.PREFIX || 'z!';
+      const prefix = process.env.PREFIX || '/';
       const msg = `## ${emojis.general.autoreact} Auto Respond\n${emojis.general.dot} '${prefix}respond add <trigger> <response>' - Add an auto-response.\n${emojis.general.dot} '${prefix}respond remove <trigger>' - Remove an auto-response.\n${emojis.general.dot} '${prefix}respond list' - List all auto-responses.`;
       await message.reply(cv2(container(msg, { title: 'Auto-Respond Manager', color: 'default' })) as any);
     }
