@@ -3,7 +3,6 @@ import { CreoClient } from '../../bot';
 import { cv2 } from '../../ui/containers';
 import emojis from '../../utils/emojis';
 
-
 export default {
   data: new SlashCommandBuilder()
     .setName('info')
@@ -26,16 +25,10 @@ export default {
     const servers = client.guilds.cache.size;
     const users = client.guilds.cache.reduce((a, g) => a + g.memberCount, 0);
 
-    let prefix = '$';
-    if (context.guildId) {
-      const gConf = await client.db.guildConfig.findUnique({ where: { guildId: context.guildId } });
-      if (gConf && gConf.prefix) prefix = gConf.prefix;
-    }
-
     const c = new ContainerBuilder();
 
     c.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`# ${emojis.general.music} Zeta Music\n### *A Rich Bot Expert From Hololive Development*\n\n> ${emojis.general.settings} **Bot Settings**\n> ${emojis.general.dot} **Prefix:** \`${prefix}\`\n> ${emojis.general.dot} **Command Mode:** \`Hybrid (Slash & Prefix)\`\n\n> ${emojis.general.stats_icon} **Bot Statistics**\n> ${emojis.general.dot} **Servers:** ${servers}\n> ${emojis.general.dot} **Users:** ${users.toLocaleString()}\n\n-# Use \`${prefix}help\` or type \`/\` to explore commands!`)
+      new TextDisplayBuilder().setContent(`# ${emojis.general.music} Zeta Music\n### *A Rich Bot Expert From Hololive Development*\n\n> ${emojis.general.settings} **Bot Settings**\n> ${emojis.general.dot} **Prefix:** \`/\` & \`@mention\`\n> ${emojis.general.dot} **Command Mode:** \`Slash & Mention Only\`\n\n> ${emojis.general.stats_icon} **Bot Statistics**\n> ${emojis.general.dot} **Servers:** ${servers}\n> ${emojis.general.dot} **Users:** ${users.toLocaleString()}\n\n-# Use \`/help\` or mention \`@Zeta Music help\` to explore commands!`)
     );
 
     c.addSeparatorComponents(new SeparatorBuilder());
