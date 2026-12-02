@@ -21,7 +21,7 @@ export default {
     const targetId = targetMatch[1];
 
     if (!action) {
-      const prefix = process.env.PREFIX || 'z!';
+      const prefix = process.env.PREFIX || '/';
       return message.reply(cv2(error(`Usage: \`${prefix}admin <add|remove|list> [@user]\``)) as any);
     }
 
