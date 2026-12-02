@@ -19,7 +19,7 @@ export default {
   aliases: ['pl', 'playlist', 'save'],
 
   async prefixExecute(client: CreoClient, message: any, args: string[]) {
-    let prefix = process.env.PREFIX || 'z!';
+    let prefix = process.env.PREFIX || '/';
     try {
       const gConf = await client.db.guildConfig.findUnique({ where: { guildId: message.guildId! } });
       if (gConf && gConf.prefix) prefix = gConf.prefix;
@@ -106,7 +106,7 @@ export default {
     try {
       const existing = await client.db.playlist.findFirst({ where: { userId: authorId, name } });
       if (!existing) {
-        const prefix = process.env.PREFIX || 'z!';
+        const prefix = process.env.PREFIX || '/';
         return reply(cv2(container(`You do not have a playlist named \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
       }
 
@@ -139,7 +139,7 @@ export default {
       }
 
       if (!playlist) {
-        const prefix = process.env.PREFIX || 'z!';
+        const prefix = process.env.PREFIX || '/';
         return reply(cv2(container(`You do not have a playlist named \`${name}\`. Use \`$playlist create ${name}\` first.`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
       }
 
@@ -182,7 +182,7 @@ export default {
       } else {
         const playlist = await client.db.playlist.findFirst({ where: { userId: authorId, name }, include: { tracks: true } });
         if (!playlist) {
-          const prefix = process.env.PREFIX || 'z!';
+          const prefix = process.env.PREFIX || '/';
         return reply(cv2(container(`You do not have a playlist named \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
         }
         if (playlist.tracks.length === 0) {
@@ -217,7 +217,7 @@ export default {
     try {
       const playlist = await client.db.playlist.findFirst({ where: { userId: authorId, name }, include: { tracks: true } });
       if (!playlist) {
-        const prefix = process.env.PREFIX || 'z!';
+        const prefix = process.env.PREFIX || '/';
         return reply(cv2(container(`You do not have a playlist named \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
       }
       if (playlist.tracks.length === 0) {
