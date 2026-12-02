@@ -25,7 +25,7 @@ export default {
     } else if (sub === 'remove') {
       await this.remove(client, message, args[1]);
     } else {
-      let prefix = process.env.PREFIX || '$';
+      let prefix = process.env.PREFIX || '/';
       try {
         const gConf = await client.db.guildConfig.findUnique({ where: { guildId: message.guildId! } });
         if (gConf && gConf.prefix) prefix = gConf.prefix;
