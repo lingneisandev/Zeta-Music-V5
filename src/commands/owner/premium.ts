@@ -29,7 +29,7 @@ export default {
     const timelimit = args[2] || null;
 
     if (!action) {
-      const prefix = process.env.PREFIX || 'z!';
+      const prefix = process.env.PREFIX || '/';
       return message.reply(cv2(error(`Usage: \`${prefix}premium <add|remove|list|status> [@user] [timelimit]\``)) as any);
     }
 
