@@ -1,7 +1,6 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder, GuildMember } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { container, error, ephemeralCV2, cv2 } from '../../ui/containers';
-import { GuildMember } from 'discord.js';
 import { GuildPlayer } from '../../managers/PlayerManager';
 
 export default {
@@ -17,11 +16,16 @@ export default {
     if (!query) {
       return interaction.reply(ephemeralCV2(error('Please provide a query!')) as any);
     }
+
     const member = interaction.member as GuildMember;
-    const voiceChannel = member.voice.channel;
+    const voiceChannel = member?.voice.channel;
 
     if (!voiceChannel) {
       return interaction.reply(ephemeralCV2(error('You need to be in a voice channel to search music!')) as any);
+    }
+
+    if (!interaction.deferred && !interaction.replied) {
+      await interaction.deferReply();
     }
 
     let player = client.music.players.get(interaction.guildId!);
@@ -40,11 +44,11 @@ export default {
       client.guildPlayers.set(interaction.guildId!, guildPlayer);
     }
     guildPlayer.textChannelId = interaction.channelId;
-      guildPlayer.isStopped = false;
+    guildPlayer.isStopped = false;
 
-    const userConfig = await client.db.userConfig.findUnique({ where: { userId: interaction.user.id } });
+    const userConfig = await client.db.userConfig.findUnique({ where: { userId: interaction.user.id } }).catch(() => null);
     const dbEngine = userConfig?.searchEngine || 'ytsearch';
-    
+
     const engineMap: Record<string, string> = {
       'ytsearch': 'youtube',
       'scsearch': 'soundcloud',
@@ -53,18 +57,16 @@ export default {
       'jssearch': 'jiosaavn'
     };
     const engine = engineMap[dbEngine] || 'youtube';
-    
+
     const res = await client.music.search(query, { requester: interaction.user, engine });
 
     if (!res.tracks.length) {
-      return interaction.reply(ephemeralCV2(error('No results found for that query.')) as any);
+      return interaction.editReply(cv2(error('No results found for that query.')) as any);
     }
 
+    const tracks = res.tracks.slice(0, 10);
 
-        const tracks = res.tracks.slice(0, 10);
-
-
-        const searchId = `search_${interaction.user.id}_${Date.now()}`;
+    const searchId = `search_${interaction.user.id}_${Date.now()}`;
     client.cache.set(searchId, tracks);
 
     const select = new StringSelectMenuBuilder()
@@ -73,7 +75,7 @@ export default {
 
     tracks.forEach((t: any, idx: number) => {
       select.addOptions({
-        label: t.title.substring(0, 95),
+        label: (t.title || 'Unknown Title').substring(0, 95),
         description: t.author ? t.author.substring(0, 95) : 'Unknown Artist',
         value: idx.toString()
       });
@@ -83,7 +85,6 @@ export default {
     const c = container(`Found **${tracks.length}** results for \`${query}\`.\nChoose the track you want to play from the dropdown below!`, { title: 'Search Results' });
     c.addActionRowComponents(row as any);
 
-    await interaction.reply(cv2(c) as any);
+    await interaction.editReply(cv2(c) as any);
   }
 };
-
