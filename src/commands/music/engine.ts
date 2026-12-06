@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder, MessageFlags } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { cv2, container } from '../../ui/containers';
 import emojis from '../../utils/emojis';
@@ -12,11 +12,14 @@ export default {
 
   async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
     if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 } as any);
     }
 
     const userId = interaction.user.id;
-    const userConfig = await client.db.userConfig.findUnique({ where: { userId } }).catch(() => null);
+    const userConfig = await Promise.race([
+      client.db.userConfig.findUnique({ where: { userId } }).catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500))
+    ]);
     const currentEngine = userConfig?.searchEngine || 'ytsearch';
 
     const engines: Record<string, { name: string, emoji: string }> = {
