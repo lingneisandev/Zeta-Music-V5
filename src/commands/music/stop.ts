@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember, MessageFlags } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { container, cv2 } from '../../ui/containers';
 
@@ -21,7 +21,7 @@ export default {
     }
 
     if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 } as any);
     }
 
     try {
