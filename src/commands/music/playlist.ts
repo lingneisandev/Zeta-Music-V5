@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember, MessageFlags } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { container, cv2 } from '../../ui/containers';
 import emojis from '../../utils/emojis';
@@ -19,7 +19,7 @@ export default {
 
   async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
     if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 } as any);
     }
 
     const sub = interaction.options.getSubcommand();
@@ -55,7 +55,7 @@ export default {
       await client.db.playlist.create({ data: { userId: authorId, name } });
       await interaction.editReply(cv2(container(`Successfully created playlist \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error creating playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error creating playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -72,7 +72,7 @@ export default {
       await client.db.playlist.delete({ where: { id: existing.id } });
       await interaction.editReply(cv2(container(`Successfully deleted playlist \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error deleting playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error deleting playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -112,7 +112,7 @@ export default {
 
       await interaction.editReply(cv2(container(`Added \`${track.title}\` to playlist \`${name}\`.`, { title: 'Zeta Music Playlists', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error adding to playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error adding to playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -140,7 +140,7 @@ export default {
         await interaction.editReply(cv2(container(content + footer, { title: `Playlist: ${name}`, color: 'default' })) as any);
       }
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error listing playlists: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error listing playlists: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -188,7 +188,7 @@ export default {
 
       await interaction.editReply(cv2(container(`Added **${loaded}** tracks from \`${name}\` to the queue!`, { title: 'Zeta Music Playlists', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error playing playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error playing playlist: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -239,7 +239,7 @@ export default {
       const skippedMsg = skipped > 0 ? `\n(Skipped ${skipped} duplicate songs)` : '';
       await interaction.editReply(cv2(container(`Added \`${added}\` new tracks from the queue to playlist \`${name}\`.${skippedMsg}`, { title: 'Zeta Music Playlists', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -258,7 +258,7 @@ export default {
       const footer = playlist.tracks.length > 50 ? `\n\n*...and ${playlist.tracks.length - 50} more tracks*` : '';
       await interaction.editReply(cv2(container(content + footer, { title: `Playlist: ${name}`, color: 'default' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Playlists', color: 'error' })) as any).catch(() => {});
     }
   }
-};    
+};
