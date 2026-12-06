@@ -11,16 +11,21 @@ export default {
   aliases: ['p'],
   category: 'music',
 
-    async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
+  async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
     const query = interaction.options.getString('query', true);
     if (!query) {
       return interaction.reply(ephemeralCV2(error('Please provide a query or URL!')) as any);
     }
+
     const member = interaction.member as GuildMember;
-    const voiceChannel = member.voice.channel;
+    const voiceChannel = member?.voice?.channel;
 
     if (!voiceChannel) {
       return interaction.reply(ephemeralCV2(error('You need to be in a voice channel to play music!')) as any);
+    }
+
+    if (!interaction.deferred && !interaction.replied) {
+      await interaction.deferReply();
     }
 
     let player = client.music.players.get(interaction.guildId!);
@@ -39,11 +44,11 @@ export default {
       client.guildPlayers.set(interaction.guildId!, guildPlayer);
     }
     guildPlayer.textChannelId = interaction.channelId;
-      guildPlayer.isStopped = false;
+    guildPlayer.isStopped = false;
 
-    const userConfig = await client.db.userConfig.findUnique({ where: { userId: interaction.user.id } });
+    const userConfig = await client.db.userConfig.findUnique({ where: { userId: interaction.user.id } }).catch(() => null);
     const dbEngine = userConfig?.searchEngine || 'ytsearch';
-    
+
     const engineMap: Record<string, string> = {
       'ytsearch': 'youtube',
       'scsearch': 'soundcloud',
@@ -52,17 +57,17 @@ export default {
       'jssearch': 'jiosaavn'
     };
     const engine = engineMap[dbEngine] || 'youtube';
-    
+
     const res = await client.music.search(query, { requester: interaction.user, engine });
 
     if (!res.tracks.length) {
-      return interaction.reply(ephemeralCV2(error('No results found.')) as any);
+      return interaction.editReply(cv2(error('No results found.')) as any);
     }
 
     if (res.type === 'PLAYLIST') {
       for (const track of res.tracks) player.queue.add(track);
-      await interaction.reply(cv2(success(`Added ${res.tracks.length} tracks from playlist **${res.playlistName || 'Unknown'}** to the queue.`)) as any);
-      
+      await interaction.editReply(cv2(success(`Added ${res.tracks.length} tracks from playlist **${res.playlistName || 'Unknown'}** to the queue.`)) as any);
+
       if (!player.playing && !player.paused) {
         player.play();
       } else {
@@ -70,7 +75,7 @@ export default {
       }
     } else {
       player.queue.add(res.tracks[0]);
-      await interaction.reply(cv2(success(`Added **${res.tracks[0].title}** to the queue.`)) as any);
+      await interaction.editReply(cv2(success(`Added **${res.tracks[0].title}** to the queue.`)) as any);
 
       if (!player.playing && !player.paused) {
         player.play();
@@ -80,4 +85,3 @@ export default {
     }
   }
 };
-
