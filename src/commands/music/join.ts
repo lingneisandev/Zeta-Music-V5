@@ -42,19 +42,26 @@ export default {
       await interaction.deferReply();
     }
 
-    player = await client.music.createPlayer({
-      guildId: interaction.guildId!,
-      textId: interaction.channelId,
-      voiceId: voiceChannel.id,
-      volume: 100,
-    });
+    try {
+      player = await Promise.race([
+        client.music.createPlayer({
+          guildId: interaction.guildId!,
+          textId: interaction.channelId,
+          voiceId: voiceChannel.id,
+          volume: 100,
+        }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Voice connection timeout')), 8000))
+      ]);
 
-    let guildPlayer = client.guildPlayers.get(interaction.guildId!);
-    if (!guildPlayer) {
-      guildPlayer = new GuildPlayer(player);
-      client.guildPlayers.set(interaction.guildId!, guildPlayer);
+      let guildPlayer = client.guildPlayers.get(interaction.guildId!);
+      if (!guildPlayer) {
+        guildPlayer = new GuildPlayer(player);
+        client.guildPlayers.set(interaction.guildId!, guildPlayer);
+      }
+
+      await interaction.editReply(cv2(success(`Joined **${voiceChannel.name}**.`)) as any);
+    } catch (err: any) {
+      await interaction.editReply(cv2(error(`Failed to join voice channel: ${err?.message || 'Timeout'}`)) as any).catch(() => {});
     }
-
-    await interaction.editReply(cv2(success(`Joined **${voiceChannel.name}**.`)) as any);
   }
 };
