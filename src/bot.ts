@@ -90,7 +90,7 @@ export class CreoClient extends Client {
       console.log(chalk.gray('      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'));
     }
 
-        const animate = async (text: string, action: () => Promise<string | void>) => {
+    const animate = async (text: string, action: () => Promise<string | void>) => {
       if (!isMasterShard) {
         await action();
         return;
@@ -142,7 +142,11 @@ export class CreoClient extends Client {
       return `Authorized as ${this.user?.tag}`;
     });
 
-        if (isMasterShard) {
+    if (isMasterShard) {
+      setInterval(() => {
+        this.db.$queryRaw`SELECT 1`.catch(() => {});
+      }, 2 * 60 * 1000);
+
       setInterval(async () => {
         try {
           const now = new Date();
@@ -249,7 +253,7 @@ export class CreoClient extends Client {
       url: process.env.LAVALINK_BACKUP12_URL || '',
       auth: process.env.LAVALINK_BACKUP12_AUTH || 'youshallnotpass',
       secure: process.env.LAVALINK_BACKUP12_SECURE === 'true'
-                   }].filter((node) => node.url.trim() !== '');
+    }].filter((node) => node.url.trim() !== '');
 
     this.music = new Kazagumo({
       defaultSearchEngine: 'youtube',
@@ -293,4 +297,4 @@ process.on('unhandledRejection', (reason: any) => {
 process.on('uncaughtException', (error: Error) => {
   console.error(chalk.red('\n[Uncaught Exception]'), error);
   Logger.logError(error, 'Uncaught Exception');
-});
+});                      
