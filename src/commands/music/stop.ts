@@ -25,7 +25,11 @@ export default {
     }
 
     try {
-      const is247 = await client.db.vc247.findUnique({ where: { guildId: interaction.guildId! } }).catch(() => null);
+      const is247 = await Promise.race([
+        client.db.vc247.findUnique({ where: { guildId: interaction.guildId! } }).catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500))
+      ]);
+
       const guildPlayer = client.guildPlayers.get(interaction.guildId!);
       if (guildPlayer) guildPlayer.isStopped = true;
 
@@ -38,7 +42,7 @@ export default {
         await interaction.editReply(cv2(container('Stopped the music and left the voice channel.', { title: 'Zeta Music', color: 'success' })) as any);
       }
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Failed to stop player: ${e.message}`, { title: 'Zeta Music', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Failed to stop player: ${e?.message || 'Unknown error'}`, { title: 'Zeta Music', color: 'error' })) as any).catch(() => {});
     }
   }
 };
