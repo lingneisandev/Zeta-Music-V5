@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember, MessageFlags } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { container, cv2 } from '../../ui/containers';
 import { GuildPlayer } from '../../managers/PlayerManager';
@@ -15,7 +15,7 @@ export default {
 
   async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
     if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 } as any);
     }
 
     const sub = interaction.options.getSubcommand() || 'list';
@@ -39,7 +39,7 @@ export default {
       const footer = liked.length > 15 ? `\n\n*...and ${liked.length - 15} more tracks*` : '';
       await interaction.editReply(cv2(container(content + footer, { title: `# ${emojis.general.music} Your Liked Songs`, color: 'default', footer: 'Zeta Music - The Beyond in Hololive Development' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Liked Songs', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error: ${e.message}`, { title: 'Zeta Music Liked Songs', color: 'error' })) as any).catch(() => {});
     }
   },
 
@@ -88,7 +88,7 @@ export default {
 
       await interaction.editReply(cv2(container(`Added **${loaded}** liked songs to the queue!`, { title: 'Zeta Music Liked Songs', color: 'success' })) as any);
     } catch (e: any) {
-      await interaction.editReply(cv2(container(`Error playing liked songs: ${e.message}`, { title: 'Zeta Music Liked Songs', color: 'error' })) as any);
+      await interaction.editReply(cv2(container(`Error playing liked songs: ${e.message}`, { title: 'Zeta Music Liked Songs', color: 'error' })) as any).catch(() => {});
     }
   }
 };
