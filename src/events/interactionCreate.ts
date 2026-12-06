@@ -3,12 +3,31 @@ import { CreoClient } from '../bot';
 import { error, ephemeralCV2 } from '../ui/containers';
 import { Logger } from '../utils/logger';
 
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 export default {
   name: Events.InteractionCreate,
   async execute(interaction: Interaction, client: CreoClient) {
     try {
-      const blacklisted = await client.db.blacklist.findUnique({ where: { userId: interaction.user.id } });
-      if (blacklisted) {
+      const blKey = `bl:${interaction.user.id}`;
+      let isBlacklisted = client.cache.get<boolean>(blKey);
+
+      if (isBlacklisted === undefined) {
+        const blacklisted = await withTimeout(
+          client.db.blacklist.findUnique({ where: { userId: interaction.user.id } }),
+          1200,
+          null
+        );
+        isBlacklisted = !!blacklisted;
+        client.cache.set(blKey, isBlacklisted, 120);
+      }
+
+      if (isBlacklisted) {
         if (interaction.isRepliable()) {
           await interaction.reply(ephemeralCV2(error('You are blacklisted from using Zeta Music.')) as any).catch(() => {});
         }
@@ -22,10 +41,22 @@ export default {
 
       if (interaction.guildId && interaction.channelId && interaction.commandName !== 'ignore') {
         try {
-          const ignored = await client.db.ignoredChannel.findUnique({
-            where: { guildId_channelId: { guildId: interaction.guildId, channelId: interaction.channelId } }
-          });
-          if (ignored) {
+          const ignKey = `ign:${interaction.guildId}:${interaction.channelId}`;
+          let isIgnored = client.cache.get<boolean>(ignKey);
+
+          if (isIgnored === undefined) {
+            const ignored = await withTimeout(
+              client.db.ignoredChannel.findUnique({
+                where: { guildId_channelId: { guildId: interaction.guildId, channelId: interaction.channelId } }
+              }),
+              1200,
+              null
+            );
+            isIgnored = !!ignored;
+            client.cache.set(ignKey, isIgnored, 120);
+          }
+
+          if (isIgnored) {
             await interaction.reply(ephemeralCV2(error('Commands are disabled in this channel.')) as any).catch(() => {});
             return;
           }
@@ -45,11 +76,23 @@ export default {
         }
       }
     } else if (interaction.isButton()) {
-      await client.componentHandler.handleButton(interaction);
+      try {
+        await client.componentHandler.handleButton(interaction);
+      } catch (err) {
+        console.error('Error handling button interaction:', err);
+      }
     } else if (interaction.isStringSelectMenu()) {
-      await client.componentHandler.handleSelectMenu(interaction);
+      try {
+        await client.componentHandler.handleSelectMenu(interaction);
+      } catch (err) {
+        console.error('Error handling select menu interaction:', err);
+      }
     } else if (interaction.isModalSubmit()) {
-      await client.componentHandler.handleModalSubmit(interaction);
+      try {
+        await client.componentHandler.handleModalSubmit(interaction);
+      } catch (err) {
+        console.error('Error handling modal interaction:', err);
+      }
     }
   }
 };
