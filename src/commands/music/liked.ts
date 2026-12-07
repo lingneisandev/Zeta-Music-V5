@@ -1,4 +1,4 @@
-Import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
 import { CreoClient } from '../../bot';
 import { container, error, cv2 } from '../../ui/containers';
 import emojis from '../../utils/emojis';
