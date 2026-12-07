@@ -1,6 +1,6 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder, MessageFlags } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, StringSelectMenuBuilder, ActionRowBuilder } from 'discord.js';
 import { CreoClient } from '../../bot';
-import { cv2, container } from '../../ui/containers';
+import { cv2, container, success } from '../../ui/containers';
 import emojis from '../../utils/emojis';
 import { getCustomIdPrefix } from '../premium/bnameplate';
 
@@ -11,15 +11,19 @@ export default {
   category: 'music',
 
   async execute(interaction: ChatInputCommandInteraction, client: CreoClient) {
-    if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 } as any);
-    }
+    await this.handleAction(client, interaction);
+  },
 
-    const userId = interaction.user.id;
-    const userConfig = await Promise.race([
-      client.db.userConfig.findUnique({ where: { userId } }).catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500))
-    ]);
+  async prefixExecute(client: CreoClient, message: any, args: string[]) {
+    await this.handleAction(client, message);
+  },
+
+  async handleAction(client: CreoClient, context: any) {
+    const isInteraction = !!context.isCommand;
+    const reply = (content: any) => isInteraction ? context.reply(content) : context.reply(content);
+    const userId = isInteraction ? context.user.id : context.author.id;
+
+    const userConfig = await client.db.userConfig.findUnique({ where: { userId } });
     const currentEngine = userConfig?.searchEngine || 'ytsearch';
 
     const engines: Record<string, { name: string, emoji: string }> = {
@@ -49,6 +53,6 @@ export default {
     const c = container(`**Select your preferred music search engine!**\nWhenever you type a song name, we'll search on this platform.\n\n${emojis.general.dot} **Current Engine:** \`${currentName}\``, { title: 'Music Engine' });
     c.addActionRowComponents(row as any);
 
-    await interaction.editReply(cv2(c) as any);
+    await reply(cv2(c) as any);
   }
 };
