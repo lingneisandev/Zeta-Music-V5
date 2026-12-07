@@ -1,4 +1,4 @@
-import { Events, Interaction, MessageFlags } from 'discord.js';
+import { Events, Interaction } from 'discord.js';
 import { CreoClient } from '../bot';
 import { error, ephemeralCV2 } from '../ui/containers';
 import { Logger } from '../utils/logger';
@@ -19,7 +19,7 @@ export default {
 
       if (isBlacklisted === undefined) {
         const blacklisted = await withTimeout(
-          client.db.blacklist.findUnique({ where: { userId: interaction.user.id } }).catch(() => null),
+          client.db.blacklist.findUnique({ where: { userId: interaction.user.id } }),
           1200,
           null
         );
@@ -48,7 +48,7 @@ export default {
             const ignored = await withTimeout(
               client.db.ignoredChannel.findUnique({
                 where: { guildId_channelId: { guildId: interaction.guildId, channelId: interaction.channelId } }
-              }).catch(() => null),
+              }),
               1200,
               null
             );
@@ -68,12 +68,11 @@ export default {
         await command.execute(interaction, client);
       } catch (err) {
         console.error(`Error executing slash command ${interaction.commandName}:`, err);
-        if (interaction.deferred) {
-          await interaction.editReply({ content: '❌ There was an error while executing this command!' }).catch(() => {});
-        } else if (interaction.replied) {
-          await interaction.followUp(ephemeralCV2(error('There was an error while executing this command!')) as any).catch(() => {});
+        const errPayload = ephemeralCV2(error('There was an error while executing this command!')) as any;
+        if (interaction.replied || interaction.deferred) {
+          await interaction.followUp(errPayload).catch(() => {});
         } else {
-          await interaction.reply(ephemeralCV2(error('There was an error while executing this command!')) as any).catch(() => {});
+          await interaction.reply(errPayload).catch(() => {});
         }
       }
     } else if (interaction.isButton()) {
